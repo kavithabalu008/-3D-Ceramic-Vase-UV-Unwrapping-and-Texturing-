@@ -1,0 +1,57 @@
+import java.io.FileWriter;
+import java.io.IOException;
+
+public class CeramicVaseProject {
+
+    public static void main(String[] args) {
+
+        String blenderCode = """
+import bpy
+import math
+from mathutils import Vector
+
+# Clear scene
+bpy.ops.object.select_all(action='SELECT')
+bpy.ops.object.delete(use_global=False)
+
+# Create vase
+bpy.ops.mesh.primitive_uv_sphere_add(
+    segments=64,
+    ring_count=32,
+    location=(0, 0, 1)
+)
+
+vase = bpy.context.object
+vase.name = "Textured Ceramic Vase"
+
+# Scale vase
+vase.scale = (0.7, 0.7, 1.2)
+bpy.ops.object.transform_apply(
+    location=False, rotation=False, scale=True
+)
+
+# UV unwrap
+bpy.ops.object.mode_set(mode='EDIT')
+bpy.ops.mesh.select_all(action='SELECT')
+bpy.ops.uv.smart_project()
+bpy.ops.object.mode_set(mode='OBJECT')
+
+# Material
+mat = bpy.data.materials.new("Ceramic Texture")
+mat.use_nodes = True
+
+bsdf = mat.node_tree.nodes.get("Principled BSDF")
+bsdf.inputs["Base Color"].default_value = (
+    0.02, 0.25, 0.65, 1
+)
+bsdf.inputs["Roughness"].default_value = 0.25
+
+vase.data.materials.append(mat)
+
+# Smooth shading
+for face in vase.data.polygons:
+    face.use_smooth = True
+
+# Add floor
+bpy.ops.mesh.primitive_plane_add(
+    size=200, location=(0, 0, -
